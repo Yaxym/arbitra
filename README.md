@@ -1,64 +1,54 @@
+# ARBITRA
 
-# 🔄 ARBITRA — CEX⇄DEX Arbitrage Terminal
+![ARBITRA — обложка проекта с двумя расходящимися потоками рыночных данных](docs/media/cover.webp)
 
-Real-time арбитражный сканер, отслеживающий возможности между **15 CEX** и **27 DEX** на **15 блокчейн-сетях**.
+Терминал мониторинга ценовых расхождений между централизованными и децентрализованными криптобиржами. Интерфейс показывает найденные возможности, стаканы ордеров, маршруты и историю наблюдений. Снимок ниже отражает состояние интерфейса, а доступность рыночных данных зависит от источников.
 
+## Рабочее пространство
 
-## ✨ Возможности
+![Экран сканера ARBITRA с меню, фильтрами и таблицей возможностей](docs/media/preview.webp)
 
-- 🔍 Автоматическое обнаружение всех торговых пар (~80,000+)
-- 📊 Real-time сканер арбитражных возможностей
-- 🆕 Детектор новых листингов с Telegram-уведомлениями
-- 💼 Проверка статуса ввода/вывода на биржах
-- 📈 История возможностей и экспорта в CSV
-- 🌓 Тёмная и светлая темы (Liquid Glass UI)
-- 📱 Полностью адаптивный дизайн
+Снимок локального интерфейса без подключённого рыночного потока.
 
-## 🌐 Поддерживаемые сети
+## Что внутри
 
-| Сеть | DEX |
-|------|-----|
-| **Solana** | Raydium, Orca, Jupiter |
-| **Ethereum** | Uniswap V3, SushiSwap, Curve |
-| **Base** | Aerodrome, Uniswap, BaseSwap |
-| **Arbitrum** | Camelot, Uniswap, TraderJoe |
-| **Optimism** | Velodrome, Uniswap |
-| **Polygon** | QuickSwap |
-| **BNB Chain** | PancakeSwap |
-| **Avalanche** | TraderJoe |
-| **Fantom** | SpookySwap |
-| **Cronos** | VVS Finance |
-| **Linea** | Lynex, SyncSwap |
-| **zkSync Era** | SyncSwap, Mute |
-| **Blast** | Thruster, Fenix |
-| **Mantle** | Merchant Moe |
-| **Tron** | SunSwap |
+- **Сканер** сравнивает котировки и применяет пороги объёма и спреда.
+- **Стаканы и маршруты** помогают проверить, какие цены и площадки стоят за расхождением.
+- **История и настройки** дают доступ к прошлым наблюдениям, фильтрам, комиссиям и исключениям.
 
-## 🏢 CEX биржи
+CEX-адаптеры в коде охватывают Binance, Bybit, Gate, KuCoin, MEXC и OKX. В каталоге DEX есть реализации Aerodrome, Jupiter, Orca, PancakeSwap, Raydium и Uniswap. Фактический список доступных источников возвращает запущенный API.
 
-MEXC · Binance · Bybit · OKX · Gate.io · KuCoin · HTX · Bitget · Kraken · Coinbase · Bitfinex · Crypto.com · BingX · XT.com · Poloniex
+## Как устроен проект
 
-## 🚀 Быстрый старт
+![Источники котировок передают данные сканеру, который отдаёт возможности через REST и WebSocket](docs/media/flow.webp)
 
-### Требования
-- Node.js 20+
-- Docker & Docker Compose
-- API-ключи бирж (read-only)
-- RPC-эндпоинты (Alchemy/Helius)
+| Путь | Роль |
+| --- | --- |
+| [frontend/](frontend/) | Статический интерфейс терминала |
+| [backend/src/connectors/](backend/src/connectors/) | Адаптеры бирж и протоколов |
+| [backend/src/services/](backend/src/services/) | Сканирование, агрегация пар и вспомогательные сервисы |
+| [backend/src/api/](backend/src/api/) | Express API и WebSocket |
+| [docker-compose.yml](docker-compose.yml) | Backend, PostgreSQL, Redis и Nginx |
 
-### Установка
+## Локальный запуск
 
-```bash
-# 1. Клонируем репозиторий
-git clone https://github.com/YOUR_USERNAME/arbitra.git
-cd arbitra
+Для просмотра интерфейса достаточно Python 3:
 
-# 2. Копируем .env и заполняем
+```sh
+python -m http.server 8080 --directory frontend
+```
+
+Откройте [localhost:8080](http://localhost:8080). Для котировок браузеру нужен backend на порту 4000.
+
+Для полного стека нужны Docker и Compose. Запускайте команды из корня репозитория:
+
+```sh
 cp .env.example .env
-nano .env
+docker compose up --build
+```
 
-# 3. Запускаем все сервисы
-docker-compose up -d
+Интерфейс доступен на [localhost](http://localhost), проверка backend — на [localhost:4000/health](http://localhost:4000/health). Основные точки для интеграции — `GET /api/opportunities` и `/ws`.
 
-# 4. Открываем в браузере
-open http://localhost
+## Границы
+
+Котировки, оценки комиссий и ликвидность меняются между сканированием и действием. Используйте терминал для проверки возможностей. Код наблюдения и интерфейс сами по себе не подтверждают исполнение или прибыльность сделки.

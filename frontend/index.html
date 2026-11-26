@@ -1048,7 +1048,8 @@ let sortDir = 'desc';
 
 // РЕАЛЬНЫЕ данные с бэкенда через WebSocket
 const API_URL = window.location.hostname === 'localhost' ? 'http://localhost:4000' : '';
-const WS_URL = window.location.hostname === 'localhost' ? 'ws://localhost:4000' : `ws://${window.location.host}`;
+const WS_PROTOCOL = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+const WS_URL = window.location.hostname === 'localhost' ? 'ws://localhost:4000' : `${WS_PROTOCOL}//${window.location.host}`;
 let ws = null;
 
 async function generateOpportunities(){
